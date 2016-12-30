@@ -33,7 +33,7 @@ image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Reference_
 如图所示：
 
 [caption="Figure 2: "]
-image:../Weex集成/whriowhg.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Reference_Img%20/whriowhg.png[依赖图]
 
 保存并退出。然后下载最新的weexSDK  https://github.com/alibaba/weex[]
 在下载下来解压后的的weex-dev文件夹的ios目录下有个sdk文件夹，把它复制到iOS项目根目录，和Podfile里配置的路径一致。如图所示：
