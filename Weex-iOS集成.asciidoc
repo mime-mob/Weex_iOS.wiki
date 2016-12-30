@@ -1,4 +1,3 @@
-=== Weex iOS集成
 ==== 背景
 Weex是什么？提出这个问题之前我们先看看weex不是什么，根据文章： https://github.com/amfe/article/issues/15#issuecomment-157760066[对无线电商动态化方案的思考（三） · Issue #15 · amfe/article · GitHub]
 中的声明是这样的：
