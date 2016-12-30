@@ -58,7 +58,7 @@ image:../Weex集成/hfajkrhwkhjer.png[依赖图]
 Xcode打开workspace项目文件，打开AppDelegate.m添加内容如下图所示：
 
 [caption="Figure 2: "]
-image:../Weex集成/QQ20161228-0.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/QQ20161228-0.png[依赖图]
 
 将之前weex目录下创建的js文件夹拖到Xcode工程的文件列表中，不要勾选copy item if needed 且选择create folder references选项，如图：
 
@@ -138,4 +138,3 @@ self.window.rootViewController = [[ViewController alloc] initWithJs:@"animation.
 
 [caption="Figure 2: "]
 image:../Weex集成/QQ20161228-5.png[依赖图]
-
