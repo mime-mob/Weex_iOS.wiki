@@ -130,7 +130,7 @@ ViewController.m:
     [self.wxInstance destroyInstance];
 }
 --------------
-最后，把添加了weex的控制器设成根控制器，并指定需要加载的本地js文件
+最后，把添加了weex的控制器设成根控制器，并指定需要加载的js文件
 --------------
 self.window.rootViewController = [[ViewController alloc] initWithJs:@"animation.js"];
 --------------
