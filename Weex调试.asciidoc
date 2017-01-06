@@ -107,13 +107,77 @@ image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Refe
 ===== 将Devtools集成入平台
 - 接入
 
-这里以iOS平台为例，先添加Devtools的框架依赖，有两种方式：
+这里以iOS平台为例，先添加Devtools的框架依赖，有两种方式: +
 1、cocoapods依赖 +
 在工程目录的podfile添加如下代码
 ----------
 source https://github.com/CocoaPods/Specs.git,
 pod  'WXDevtool',   '0.7.0', :configurations => ['Debug'],
 ----------
-可以通过更新本地podspec repo，pod search来查询WXDevtool的最新版本
+可以通过更新本地podspec repo，pod search来查询WXDevtool的最新版本 +
 2、github源码依赖 +
-从github上拉取 https://github.com/weexteam/weex-devtool-iOS[WXDevtool]的最新代码
+从github上拉取 https://github.com/weexteam/weex-devtool-iOS[WXDevtool]的最新代码，将仓库里的source目录源文件拖入要集成的项目中去，如下图:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug16.png[依赖图]
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug17.png[依赖图]
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug18.png[依赖图]
+- 使用
+1、同样需要安装weex-devtool，然后启动debug server,chorme浏览器弹出welcome界面如下：
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug.png[依赖图]
+
+2、在项目里添加debug代码: +
+导入头文件，在appdelegate里面初始化weex的方法里添加:
+----------
+#ifdef DEBUG
+    [WXDevTool setDebug:YES];
+    [WXDevTool launchDevToolDebugWithUrl:@"ws://99.48.58.63:8088/debugProxy/native"];
+    
+#else
+    [WXDevTool setDebug:NO];
+    
+#endif
+----------
+如果想项目一启动就进入debug模式，则可以将这一段添加到启动weex环境之前，这里的demo中是添加到启动weex环境之后的。上面的ws地址是启动debug server后终端里面的地址，如图:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug19.png[依赖图]
+直接拷过来就好。
+
+3、添加刷新功能 +
+在点击debug按钮、切换RemoteDebug开关、刷新chrome页面（command+R）时js的运行环境会从手机端（JavaScriptCore）切换到chrome（V8），这时需要重新初始化weex环境，重新渲染页面。页面渲染是需要接入方在自己的页面添加。
+在加载weex view 的控制器的viewdidload方法里添加如下代码:
+----------
+[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(rander) name:@"RefreshInstance" object:nil];
+----------
+当中调用的rander方法就是weex instance创建的方法：
+----------
+- (void)rander {
+    self.wxInstance = [[WXSDKInstance alloc] init];
+    self.wxInstance.viewController = self;
+    self.wxInstance.frame = self.view.frame;
+    __weak typeof(self) weakSelf = self;
+    self.wxInstance.onCreate = ^(UIView *view) {
+        [weakSelf.wxView removeFromSuperview];
+        weakSelf.wxView = view;
+        [weakSelf.view addSubview:weakSelf.wxView];
+    };
+    self.wxInstance.onFailed = ^(NSError *error) {
+        NSLog(@"加载失败");
+    };
+    self.wxInstance.renderFinish = ^(UIView *view) {
+        NSLog(@"加载成功");
+    };
+    if (!self.jsUrl) {
+        return;
+    }
+    [self.wxInstance renderWithURL:self.jsUrl];
+    self.view.backgroundColor = [UIColor whiteColor];
+}
+----------
+最后要记得在dealloc方法中移除通知哦！
+- 调试
+运行工程，chrome浏览器弹出含debug按钮的界面，点击按钮，刷新浏览器即可和用playground调试的步骤一样进行调试了:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug20.png[依赖图]
