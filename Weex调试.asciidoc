@@ -95,16 +95,19 @@ weex debug weex_test_slider.we
 终端执行结果如图:
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug12.png[依赖图]
+
 此时chrome浏览器会被启动，弹出带有两个二维码的welcome界面，如下图:
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug13.png[依赖图]
-3、调试
+3、调试 +
 这时，先用手机里的playground扫描左边的二维码，和上面的playground远程调试步骤一样，点击网页上的Debugger按钮，进入调试状态，紧接着再用playground回过头来再扫一下第二个二维码，手机上的playground即可加载出自己编写的weex_test_slider.we的内容，同时进入调试模式，在浏览器的source输出下就可以给weex_test_slider.we打断点，在playground上刷新页面就可以调试了。如下图所示:
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug14.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug14.PNG[依赖图]
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug15.png[依赖图]
+
 ===== 将Devtools集成入平台
+
 - 接入
 
 这里以iOS平台为例，先添加Devtools的框架依赖，有两种方式: +
@@ -123,7 +126,9 @@ image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Refe
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug17.png[依赖图]
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug18.png[依赖图]
+
 - 使用
+
 1、同样需要安装weex-devtool，然后启动debug server,chorme浏览器弹出welcome界面如下：
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug.png[依赖图]
@@ -177,7 +182,8 @@ image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Refe
 }
 ----------
 最后要记得在dealloc方法中移除通知哦！
-- 调试
+
+- 调试 +
 运行工程，chrome浏览器弹出含debug按钮的界面，点击按钮，刷新浏览器即可和用playground调试的步骤一样进行调试了:
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug20.png[依赖图]
