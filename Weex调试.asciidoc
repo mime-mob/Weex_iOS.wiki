@@ -48,3 +48,22 @@ weex debug [options] [we_file|bundles_dir]
 weex debug
 ----------
 将启动 debug server.如果启动成功将会在chrome打开一个welcome页面,在网页下方有一个二维码。如图所示：
+
+2、启动playground并扫码
+
+点击playground首页左上角的扫码按钮扫码上一步中网页下方的二维码.此时welcome页面将会出现你的设备信息。如图所示:
+
+3、点击网页上的Debugger按钮
+
+app进入debugging状态.同时chrome将会打开debugger页面.按照页面提示打开该页的JavaScript控制台并进入source tab,如图所示:
+
+4、设置断点刷新当前页
+
+点击playground首页list中的任意项将打开一个weex bundle,此时在Sources里会出现相应的js文件，设置断点并刷新playground即可调试。如图所示:
+
+5、点击网页上的Inspector 按钮
+
+网页上同时还有一个Inspector按钮，chrome会打开inspector页面，可以查看调试项目的Element, Console, Network等状态。如图所示:
+
+
+
