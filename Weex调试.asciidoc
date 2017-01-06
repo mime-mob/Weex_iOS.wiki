@@ -1,3 +1,50 @@
 === 摘要
-字头接字尾，上一篇文章: http://www.jianshu.com/p/f842811bd895[《Weex iOS集成》]阐述了Weex在iOS项目中的简单集成。既然项目中用到了Weex，那么首要解决的问题是用Weex开发的时候怎么调试。这篇我们就一起来熟悉一下Weex的调试神器Weex Devtools。Weex Devtools是为weex前端和native开发工程师服务的一款调试工具，可同时检查weex里DOM属性和Javascript 代码断点调试，支持IOS和Android两个平台。+ 
-Chrome devtools对于前端开发者来说最熟悉不过，有广泛的用户基础.weex devtools实现了Chrome Debugging Protocol，其使用体验和普通的web开发一致，对于前端开发者是零学习成本，其主要功能分为两大部分——Debugger和Inspector。
+字头接字尾，上一篇文章: http://www.jianshu.com/p/f842811bd895[《Weex iOS集成》]阐述了Weex在iOS项目中的简单集成。既然项目中用到了Weex，那么首要解决的问题是用Weex开发的时候怎么调试。这篇我们就一起来熟悉一下Weex的调试神器Weex Devtools。Weex Devtools是为weex前端和native开发工程师服务的一款调试工具，可同时检查weex里DOM属性和Javascript 代码断点调试，支持IOS和Android两个平台. +
+Chrome devtools对于前端开发者来说最熟悉不过，有广泛的用户基础。weex devtools实现了Chrome Debugging Protocol，其使用体验和普通的web开发一致，对于前端开发者是零学习成本，其主要功能分为两大部分——Debugger和Inspector。
+=== 安装和启动
+无论是跑在IOS或者Android端，weex-devtool都是必需的，用来启动服务器和chrome页面。
+- 安装
+集成的时候我们已经安装过了，在终端里执行如下命令：
+----------
+ $ npm install  -g  weex-toolkit
+----------
+如果npm安装不成功，可以通过国内的镜像先安装cnpm，通过cnpm来安装Weex Devtools，具体步骤参见上一篇: http://www.jianshu.com/p/f842811bd895[《Weex iOS集成》]
+
+- 用法
+
+如果上述步骤安装成功，在终端输入weex则会出现以下信息：
+
+选项：
+----------
+--qr          display QR code for PlaygroundApp                         [布尔]
+--smallqr     display small-scale version of QR code for PlaygroundApp,try it if you use default font in CLI                            [布尔]
+-o, --output  transform weex we file to JS Bundle, output path must specified(single JS bundle file or dir) [for create sub cmd]it specified we file output path [默认值: "no JSBundle output"]
+--watch       using with -o , watch input path , auto run transform if change happen
+-s, --server  start a http file server, weex .we file will be transforme to JS
+                bundle on the server , specify local root path using the option[字符串]
+--port        http listening port number ,default is 8081         [默认值: -1]
+--wsport      websocket listening port number ,default is 8082    [默认值: -1]
+--np          do not open preview browser automatic                     [布尔]
+-f, --force   [for create sub cmd]force to replace exsisting file(s)    [布尔]
+--help        显示帮助信息                                              [布尔]
+-h, --host                                               [默认值: "127.0.0.1"]
+----------
+调试命令的用法：
+----------
+weex debug [options] [we_file|bundles_dir]
+----------
+=== 调试
+==== playground远程调试
+
+- 条件
+
+1、weex-devtool安装完毕 +
+2、移动端iOS或Android设备在应用商店下载playground应用，且iOS/Android设备及pc已联网,若位于不同网段请确保防火墙可访问性
+
+- 步骤
+
+1、启动debug server，执行命令:
+----------
+weex debug
+----------
+将启动 debug server.如果启动成功将会在chrome打开一个welcome页面,在网页下方有一个二维码。如图所示：
