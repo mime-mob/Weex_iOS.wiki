@@ -48,22 +48,72 @@ weex debug [options] [we_file|bundles_dir]
 weex debug
 ----------
 将启动 debug server.如果启动成功将会在chrome打开一个welcome页面,在网页下方有一个二维码。如图所示：
-
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug.png[依赖图]
 2、启动playground并扫码
 
 点击playground首页左上角的扫码按钮扫码上一步中网页下方的二维码.此时welcome页面将会出现你的设备信息。如图所示:
-
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug1.png[依赖图]
 3、点击网页上的Debugger按钮
 
 app进入debugging状态.同时chrome将会打开debugger页面.按照页面提示打开该页的JavaScript控制台并进入source tab,如图所示:
-
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug10.png[依赖图]
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug4.png[依赖图]
 4、设置断点刷新当前页
 
 点击playground首页list中的任意项将打开一个weex bundle,此时在Sources里会出现相应的js文件，设置断点并刷新playground即可调试。如图所示:
-
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug7.png[依赖图]
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug5.png[依赖图]
 5、点击网页上的Inspector 按钮
 
 网页上同时还有一个Inspector按钮，chrome会打开inspector页面，可以查看调试项目的Element, Console, Network等状态。如图所示:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug3.png[依赖图]
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug6.png[依赖图]
 
+==== 接入weex的应用bundle调试
+如果是接入weex的应用想调试自己的bundle代码，有以下几个方式:
 
+===== 借助playground扫码调试we文件
 
+1、编写 +
+先在编辑器里编写weex代码，这里用的是Atom+weex插件来实现weex代码高亮并自动补全的code体验，感兴趣的童鞋还可以尝试sublime等其他编辑器，效果差不多。编写好后保存为后缀名为.we的文档，这里将文档放在了命名为Weex的文件夹下面，如图所示:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug11.png[依赖图]
+文件命名为weex_test_slider.we
+2、启动debug server
+启动终端，cd到Weex文件夹目录下，执行命令:
+----------
+weex debug weex_test_slider.we
+----------
+终端执行结果如图:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug12.png[依赖图]
+此时chrome浏览器会被启动，弹出带有两个二维码的welcome界面，如下图:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug13.png[依赖图]
+3、调试
+这时，先用手机里的playground扫描左边的二维码，和上面的playground远程调试步骤一样，点击网页上的Debugger按钮，进入调试状态，紧接着再用playground回过头来再扫一下第二个二维码，手机上的playground即可加载出自己编写的weex_test_slider.we的内容，同时进入调试模式，在浏览器的source输出下就可以给weex_test_slider.we打断点，在playground上刷新页面就可以调试了。如下图所示:
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug14.png[依赖图]
+[caption="Figure 2: "]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug15.png[依赖图]
+===== 将Devtools集成入平台
+- 接入
+
+这里以iOS平台为例，先添加Devtools的框架依赖，有两种方式：
+1、cocoapods依赖 +
+在工程目录的podfile添加如下代码
+----------
+source https://github.com/CocoaPods/Specs.git,
+pod  'WXDevtool',   '0.7.0', :configurations => ['Debug'],
+----------
+可以通过更新本地podspec repo，pod search来查询WXDevtool的最新版本
+2、github源码依赖 +
+从github上拉取 https://github.com/weexteam/weex-devtool-iOS[WXDevtool]的最新代码
