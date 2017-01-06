@@ -148,6 +148,7 @@ image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Refe
 如果想项目一启动就进入debug模式，则可以将这一段添加到启动weex环境之前，这里的demo中是添加到启动weex环境之后的。上面的ws地址是启动debug server后终端里面的地址，如图:
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Debug_Reference_Img/weex_debug19.png[依赖图]
+
 直接拷过来就好。
 
 3、添加刷新功能 +
