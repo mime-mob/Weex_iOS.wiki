@@ -1,6 +1,7 @@
 === 摘要
 字头接字尾，上一篇文章: http://www.jianshu.com/p/f842811bd895[《Weex iOS集成》]阐述了Weex在iOS项目中的简单集成。既然项目中用到了Weex，那么首要解决的问题是用Weex开发的时候怎么调试。这篇我们就一起来熟悉一下Weex的调试神器Weex Devtools。Weex Devtools是为weex前端和native开发工程师服务的一款调试工具，可同时检查weex里DOM属性和Javascript 代码断点调试，支持IOS和Android两个平台. +
 Chrome devtools对于前端开发者来说最熟悉不过，有广泛的用户基础。weex devtools实现了Chrome Debugging Protocol，其使用体验和普通的web开发一致，对于前端开发者是零学习成本，其主要功能分为两大部分——Debugger和Inspector。
+
 === 安装和启动
 无论是跑在IOS或者Android端，weex-devtool都是必需的，用来启动服务器和chrome页面。
 - 安装
