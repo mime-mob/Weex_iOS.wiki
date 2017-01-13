@@ -1,0 +1,475 @@
+#### 前言
+我们已经了解了weex代码是怎样集成进iOS工程里了，接下来我们来研究一下weex代码是怎样被native识别然后和native交互并渲染到native组件上的。
+
+#### 本地组件开发
+首先，Weex像开发webcomponents一样，把一个组件分成<template>、<style>、<script> 三部分，刚好对应一个组件的界面结构、界面样式、数据&逻辑。
+[caption="Figure 2: "]
+image:../Weex_iOS原理/组件化开发思维和书写方式.png[依赖图]
+
+weex代码示例：
+
+----------
+<template>
+  <container style="flex-direction: column;">
+    <container repeat="{{itemList}}" onclick="gotoDetail">
+      <image class="thumb" src="{{pictureUrl}}"></image>
+      <text class="title">{{title}}</text>
+    </container>
+  </container>
+</template>
+
+<style>
+  .thumb {width: 200; height: 200;}
+  .title {flex: 1; color: #ff0000; font-size: 48; font-weight: bold; background-color: #eeeeee;}
+</style>
+
+<script>
+  module.exports = {
+    data: {
+      itemList: [
+        {itemId: '520421163634', title: '宝贝标题1', pictureUrl: 'https://gd2.alicdn.com/bao/uploaded/i2/T14H1LFwBcXXXXXXXX_!!0-item_pic.jpg'},
+        {itemId: '522076777462', title: '宝贝标题2', pictureUrl: 'https://gd1.alicdn.com/bao/uploaded/i1/TB1PXJCJFXXXXciXFXXXXXXXXXX_!!0-item_pic.jpg'}
+      ]
+    },
+    methods: {
+      gotoDetail: function () {
+        this.$openURL('https://item.taobao.com/item.htm?id=' + this.itemId)
+      }
+    }
+  }
+</script>
+----------
+很显然，这些代码是不能被native识别的，想让这些代码native端运行，Weex坐了三件事：
+----------
+1、在本地用一个叫做 transformer 的工具把这套代码转成纯 JavaScript 代码
+2、在客户端运行一个 JavaScript 引擎，随时接收 JavaScript 代码
+3、在客户端设计一套 JS Bridge，让 native 代码可以和 JavaScript 引擎相互通信
+----------
+所以紧接着第二步，就是用 transformer 对代码进行转换，变成客户端可运行的 JavaScript 代码，本地开发时Weex Transformer的工作原理：
+[caption="Figure 2: "]
+image:../Weex_iOS原理/WeexTransformer工作原理.png[依赖图]
+本地开发会把复杂的界面通过组件化的方式进行分解，并合理的建立组件之间的组合和调用关系。
+最终会把简单组件组合成复杂的界面，并通过 transformer 打包成一个完整的程序包 (主体是一段 JavaScript 代码)
+
+#### 客户端渲染
+Weex集成进客户端的SDK会在客户端运行一个js引擎，并且有JS Bridge通信机制。而native渲染和js引擎之间，主要进行三类通信：
+----------
+1、界面渲染，单向 (JS -> native)：这毫无疑问，JavaScript 引擎需要把界面的结构和样式告诉 native 端，这样我们才能得到 native 级别的终极界面效果
+
+2、事件绑定与触发，双向：在我们的客户端技术方案中，native 端只负责界面渲染和非常薄的事件触发层，事件的逻辑处理都会放在 JavaScript，这样我们就具备了复杂数据处理和逻辑控制的动态性可能。JS 告诉 native 需要监听的交互行为，而当用户产生对应的交互行为时，native 端会把交互信息回传给 JS
+
+3、对外的数据/信息请求与响应，双向：JS 引擎在处理特殊逻辑时，难免需要向服务器请求数据、或请求本地的系统信息和用户信息、或调用 native 的某个功能，这个时候也会通过 JS Bridge 进行请求，native 收到这些请求之后，也会在必要的情况下通过 JS Bridge 把信息回传给 JS 引擎
+----------
+
+通信流程如下图所示：
+[caption="Figure 2: "]
+image:../Weex_iOS原理/客户端运行时的 JS 引擎和 native 之间的通信.png[依赖图]
+
+然后再加上外层对Weex实例的管理，整套Weex机制就这么顺畅的工作起来了。
+
+Weex的一些细节：
+
+----------
+1、native 端渲染的时候，我们以图片和文字的形态为主，并大量依赖了标准的 CSS 样式进行细节的渲染
+
+2、Weex把框架层面的 JS 代码全部提前放在了客户端本地，并提前运行做好准备。这样本地生产的 JavaScript 是非常小的，网络传输的代价也非常低，而在客户端运行的初始化成本也非常低。
+整条链路都和界面打开速度息息相关
+
+3、Weex在 JS 处理界面逻辑的过程中采取了数据监听+依赖收集的策略，既没有通过脏检查，也没有通过全量 diff Virtual DOM 树的方式，因为通常在移动端，数据变更都是非常小量的，经过我们的实践，这套方案完全可以应付移动端日常的动态性界面需求
+----------
+
+下图是Virtual DOM 的数据绑定和更新机制
+[caption="Figure 2: "]
+image:../Weex_iOS原理/Virtual DOM 的数据绑定和更新机制.png[依赖图]
+
+----------
+4、Weex对业务上通用常用的组件进行了封装，并且暴露规范化的类型 (标签名)、特性、样式、事件、上下级约束等维度的定义。这样所有的业务界面都可以用这些基础的组件搭建而成
+
+5、Weex对业务上通用常用的 API 进行了封装，并且暴露规范化的 JS API
+----------
+
+#### 服务端部署
+Weex在服务端提供了基础的程序包发布，给每个程序包一个特定的 page id，然后为客户端提供通用的服务，通过 page id 获取程序包，这样本地开发、动态实时部署、客户端动态化渲染和逻辑处理就完美的串联在一起了 +
+实际上，除了界面本身可以动态化之外，客户端的 JS 引擎的代码、还有部分 native 的实现，Weex也有相应的动态化机制，也就是说客户端的动态能力本身也是具有动态性的
+
+#### 浏览器端渲染
+我们还会面对这样的场景，就是一个客户端的业务，会通过微博之类的渠道进行转播和推广，当用户手机里刚好安装了手机淘宝客户端，那么会直接“拉起”客户端进行相应的界面展示，如果没有装手机淘宝，则需要在浏览器里展示一个相同或接近的界面。
+自然 Weex 技术方案支持的业务也有这样的需求。所以Weex同时提供了 HTML5 版本的技术方案，同一份 JavaScript 程序包，可以同时通过客户端的 JS Bridge 渲染成为 native 界面，也可以通过浏览器渲染成为 web 界面。Weex的做法也非常简单，就是把 JS Bridge 背后的 native 处理逻辑同构成了 HTML5 版本。然后发布这样的一个页面。
+
+下图是浏览器端的架构实现：
+[caption="Figure 2: "]
+image:../Weex_iOS原理/HTML5 浏览器端的架构实现.png[依赖图]
+
+Weex能够同构 HTML5 版本和 native 版本，主要归功于Weex在 JS Bridge、组件定义、API 定义方面的高度抽象——当然 HTML5 的版本在性能和体验上确实有一定的劣势，并不是最理想化的效果，所以核心的主战场还是客户端，这也和目前的移动互联网的形态相吻合
+
+综上所述，整个 Weex 的工作原理大致可以用下面几张图来表述：
+[caption="Figure 2: "]
+image:../Weex_iOS原理/Weex工作原理1.png[依赖图]
+[caption="Figure 2: "]
+image:../Weex_iOS原理/Weex工作原理2.png[依赖图]
+[caption="Figure 2: "]
+image:../Weex_iOS原理/Weex工作原理3.png[依赖图]
+
+#### iOS SDK工作原理
+##### WXSDKEngine
+首先从Weex环境的初始化开始分析，WXSDKEngine这个类就是用来初始化Weex环境的。通过执行类方法initSDKEnviroment：
+----------
+//启动weex环境
+[WXSDKEngine initSDKEnviroment];
+----------
+initSDKEnviroment方法实现
+----------
++ (void)initSDKEnviroment
+{
+    WX_MONITOR_PERF_START(WXPTInitalize)
+    WX_MONITOR_PERF_START(WXPTInitalizeSync)
+
+    NSString *filePath = [[NSBundle mainBundle] pathForResource:@"main" ofType:@"js"];
+    NSString *script = [NSString stringWithContentsOfFile:filePath encoding:NSUTF8StringEncoding error:nil];
+    [WXSDKEngine initSDKEnviroment:script];
+
+    WX_MONITOR_PERF_END(WXPTInitalizeSync)
+
+#if TARGET_OS_SIMULATOR
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        [WXSimulatorShortcutMananger registerSimulatorShortcutWithKey:@"i" modifierFlags:UIKeyModifierCommand | UIKeyModifierAlternate action:^{
+            NSURL *URL = [NSURL URLWithString:@"http://localhost:8687/launchDebugger"];
+            NSURLRequest *request = [NSURLRequest requestWithURL:URL];
+
+            NSURLSession *session = [NSURLSession sharedSession];
+            NSURLSessionDataTask *task = [session dataTaskWithRequest:request
+                                                    completionHandler:
+                                          ^(NSData *data, NSURLResponse *response, NSError *error) {
+                                              // ...
+                                          }];
+
+            [task resume];
+            WXLogInfo(@"Launching browser...");
+
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                [self connectDebugServer:@"ws://localhost:8687/debugger/0/renderer"];
+            });
+
+        }];
+    });
+#endif
+}
+----------
+调用方法：
+----------
++ (void)initSDKEnviroment:(NSString *)script
+{
+    if (!script || script.length <= 0) {
+        WX_MONITOR_FAIL(WXMTJSFramework, WX_ERR_JSFRAMEWORK_LOAD, @"framework loading is failure!");
+        return;
+    }
+
+    [self _registerDefaultComponents];
+    [self _registerDefaultModules];
+    [self _registerDefaultHandlers];
+
+    [[WXSDKManager bridgeMgr] executeJsFramework:script];
+}
+----------
+加载配置文件main.js文件，同时注册一些默认的的组件、模块以及handler
+
+##### WXSDKInstance
+OK，环境初始化好后，就可以创建Weex页面实例了，创建Weex实例用的是WXSDKInstance这个类，一个WXSDKInstance就对应着一个viewController，对应着一个Weex页面。
+----------
+self.wxInstance = [[WXSDKInstance alloc] init];
+----------
+实例创建好之后要对控制器、frame等相关属性进行设置，然后将Weex页面添加到当前控制器的view上去：
+----------
+self.wxInstance.viewController = self;
+self.wxInstance.frame = self.view.frame;
+__weak typeof(self) weakSelf = self;
+self.wxInstance.onCreate = ^(UIView *view) {
+    [weakSelf.wxView removeFromSuperview];
+    weakSelf.wxView = view;
+    [weakSelf.view addSubview:weakSelf.wxView];
+};
+self.wxInstance.onFailed = ^(NSError *error) {
+    NSLog(@"加载失败");
+};
+self.wxInstance.renderFinish = ^(UIView *view) {
+    NSLog(@"加载成功");
+};
+if (!self.jsUrl) {
+    return;
+}
+----------
+接下来就到了在当前控制器的view上渲染Weex页面的环节了，这里是调用方法- (void)renderWithURL:(NSURL *)url options:(NSDictionary *)options data:(id)data 来完成渲染的：
+----------
+- (void)renderWithURL:(NSURL *)url options:(NSDictionary *)options data:(id)data
+{
+    if (!url) {
+        WXLogError(@"Url must be passed if you use renderWithURL");
+        return;
+    }
+
+    _scriptURL = url;
+    NSMutableDictionary *newOptions = [options mutableCopy];
+    if (!newOptions) {
+        newOptions = [[NSMutableDictionary alloc] init];
+    }
+    if (!newOptions[bundleUrlOptionKey]) {
+        newOptions[bundleUrlOptionKey] = url.absoluteString;
+    }
+    if ([newOptions[bundleUrlOptionKey] isKindOfClass:[NSURL class]]) {
+        newOptions[bundleUrlOptionKey] = ((NSURL*)newOptions[bundleUrlOptionKey]).absoluteString;
+    }
+
+    if (!self.pageName || [self.pageName isEqualToString:@""]) {
+        self.pageName = [WXUtility urlByDeletingParameters:url].absoluteString ? : @"";
+    }
+
+    __weak typeof(self) weakSelf = self;
+    if ([url isFileURL]) {//本地URL
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+            NSString *path = [url path];
+            NSData *scriptData = [[NSFileManager defaultManager] contentsAtPath:path];
+            NSString *script = [[NSString alloc] initWithData:scriptData encoding:NSUTF8StringEncoding];
+            if (!script || script.length <= 0) {
+                NSString *errorDesc = [NSString stringWithFormat:@"File read error at url: %@", url];
+                WXLogError(@"%@", errorDesc);
+                if (weakSelf.onFailed) {
+                    weakSelf.onFailed([NSError errorWithDomain:WX_ERROR_DOMAIN code:0 userInfo:@{NSLocalizedDescriptionKey: errorDesc}]);
+                }
+                return;
+            }
+            [weakSelf renderView:script options:newOptions data:data];//根据本地script文件渲染视图
+        });
+    } else {//远程URL
+        WX_MONITOR_INSTANCE_PERF_START(WXPTJSDownload, self);
+
+        NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+        [request setValue:[WXUtility userAgent] forHTTPHeaderField:@"User-Agent"];
+        [request setValue:@"weex" forHTTPHeaderField:@"f-refer"];
+
+        id<WXNetworkProtocol> networkHandler = [self networkHandler];
+
+        __block NSURLResponse *urlResponse;
+        [networkHandler sendRequest:request
+                   withSendingData:^(int64_t bytesSent, int64_t totalBytes) {}
+                      withResponse:^(NSURLResponse *response) {
+                          urlResponse = response;
+                      }
+                   withReceiveData:^(NSData *data) {}
+                   withCompeletion:^(NSData *totalData, NSError *error) {
+            //TODO 304
+            if (!error && [urlResponse isKindOfClass:[NSHTTPURLResponse class]] && ((NSHTTPURLResponse *)urlResponse).statusCode != 200) {
+                error = [NSError errorWithDomain:WX_ERROR_DOMAIN
+                                            code:((NSHTTPURLResponse *)urlResponse).statusCode
+                                        userInfo:@{@"message":@"status code error."}];
+            }
+
+            if (error) {
+                NSString *errorMessage = [NSString stringWithFormat:@"Connection to %@ occurs an error:%@", request.URL, error.localizedDescription];
+                WX_MONITOR_FAIL_ON_PAGE(WXMTJSDownload, WX_ERR_JSBUNDLE_DOWNLOAD, errorMessage, weakSelf.pageName);
+
+                if (weakSelf.onFailed) {
+                    weakSelf.onFailed(error);
+                }
+                return;
+            }
+
+            if (!totalData) {
+                NSString *errorMessage = [NSString stringWithFormat:@"Connection to %@ but no data return", request.URL];
+                WX_MONITOR_FAIL_ON_PAGE(WXMTJSDownload, WX_ERR_JSBUNDLE_DOWNLOAD, errorMessage, weakSelf.pageName);
+
+                if (weakSelf.onFailed) {
+                    weakSelf.onFailed(error);
+                }
+                return;
+            }
+
+            NSString *script = [[NSString alloc] initWithData:totalData encoding:NSUTF8StringEncoding];
+            if (!script) {
+                WX_MONITOR_FAIL_ON_PAGE(WXMTJSDownload, WX_ERR_JSBUNDLE_STRING_CONVERT, @"data converting to string failed.", weakSelf.pageName)
+                return;
+            }
+
+            WX_MONITOR_SUCCESS_ON_PAGE(WXMTJSDownload, weakSelf.pageName);
+            WX_MONITOR_INSTANCE_PERF_END(WXPTJSDownload, weakSelf);
+
+            [weakSelf renderView:script options:newOptions data:data];//根据远程script文件渲染视图
+        }];
+    }
+}
+----------
+这里在渲染的时候，将渲染的目标URL按照本地和远程区分开来了，在分别对不同种类的URL进行处理并得到相应的script后，统一调用了方法：- (void)renderView:(NSString *)source options:(NSDictionary *)options data:(id)data
+进行view渲染。在这个方法里面首先会创建根视图，当创建完成时WXSDKInstance会收到onCreate的回调：
+----------
+//TODO WXRootView
+WXPerformBlockOnMainThread(^{
+    _rootView = [[WXRootView alloc] initWithFrame:self.frame];
+    _rootView.instance = self;
+    if(self.onCreate) {
+        self.onCreate(_rootView);
+    }
+});
+----------
+紧接着就要用到另外一个类：WXSDKManager。这个类是一个管理类，从这个类中可以创建WXBridgeManager、WXModuleManager等类的对象。WXBridgeManager 是JS与iOS通过JSCore交互的类 +
+这里通过WXSDKManager来创建一个WXBridgeManager实例，
+通过方法：- (void)createInstance:(NSString *)instance
+              template:(NSString *)temp
+               options:(NSDictionary *)options
+                  data:(id)data 来实现交互 +
+在上述方法中，通过WXBridgeContext的实例来执行方法：- (void)callJSMethod:(NSString *)method args:(NSArray *)args 来创建实例。然后这里会判断JSFramework也就是main.js有没有加载完成，然后再通过WXJSBridge的JSContext来执行js方法：
+----------
+- (JSValue *)callJSMethod:(NSString *)method args:(NSArray *)args
+{
+    WXLogDebug(@"Calling JS... method:%@, args:%@", method, args);
+    return [[_jsContext globalObject] invokeMethod:method withArguments:args];
+}
+----------
+最后main.js会调用WXSDKInstance的createFinish方法来结束页面的渲染。
+
+#### JS调用iOS方法
+首先会在一开始初始化Weex环境的时候通过方法：+ (void)_registerDefaultModules注册组件：
+----------
++ (void)_registerDefaultModules
+{
+    [self registerModule:@"dom" withClass:NSClassFromString(@"WXDomModule")];
+    [self registerModule:@"navigator" withClass:NSClassFromString(@"WXNavigatorModule")];
+    [self registerModule:@"stream" withClass:NSClassFromString(@"WXStreamModule")];
+    [self registerModule:@"animation" withClass:NSClassFromString(@"WXAnimationModule")];
+    [self registerModule:@"modal" withClass:NSClassFromString(@"WXModalUIModule")];
+    [self registerModule:@"webview" withClass:NSClassFromString(@"WXWebViewModule")];
+    [self registerModule:@"instanceWrap" withClass:NSClassFromString(@"WXInstanceWrap")];
+    [self registerModule:@"timer" withClass:NSClassFromString(@"WXTimerModule")];
+    [self registerModule:@"storage" withClass:NSClassFromString(@"WXStorageModule")];
+    [self registerModule:@"clipboard" withClass:NSClassFromString(@"WXClipboardModule")];
+    [self registerModule:@"globalEvent" withClass:NSClassFromString(@"WXGlobalEventModule")];
+    [self registerModule:@"canvas" withClass:NSClassFromString(@"WXCanvasModule")];
+    [self registerModule:@"picker" withClass:NSClassFromString(@"WXPickerModule")];
+}
+----------
+里面调用的是方法：
+----------
++ (void)registerModule:(NSString *)name withClass:(Class)clazz
+{
+    WXAssert(name && clazz, @"Fail to register the module, please check if the parameters are correct ！");
+
+    NSString *moduleName = [WXModuleFactory registerModule:name withClass:clazz];
+    NSDictionary *dict = [WXModuleFactory moduleMethodMapsWithName:moduleName];
+
+    [[WXSDKManager bridgeMgr] registerModules:dict];
+}
+----------
+然后在注册好的组件里通过宏注册将方法发给JS端：
+----------
+WX_EXPORT_METHOD(@selector(createBody:))
+WX_EXPORT_METHOD(@selector(addElement:element:atIndex:))
+WX_EXPORT_METHOD(@selector(removeElement:))
+WX_EXPORT_METHOD(@selector(moveElement:parentRef:index:))
+WX_EXPORT_METHOD(@selector(addEvent:event:))
+WX_EXPORT_METHOD(@selector(removeEvent:event:))
+WX_EXPORT_METHOD(@selector(createFinish))
+WX_EXPORT_METHOD(@selector(updateFinish))
+WX_EXPORT_METHOD(@selector(refreshFinish))
+WX_EXPORT_METHOD(@selector(scrollToElement:options:))
+WX_EXPORT_METHOD(@selector(updateStyle:styles:))
+WX_EXPORT_METHOD(@selector(updateAttrs:attrs:))
+WX_EXPORT_METHOD(@selector(addRule:rule:))
+WX_EXPORT_METHOD(@selector(getComponentRect:callback:))
+----------
+宏注册：
+----------
+#define WX_EXPORT_METHOD(method) \
++ (NSString *)WX_CONCAT_WRAPPER(wx_export_method_, __LINE__) { \
+return NSStringFromSelector(method); \
+}
+----------
+这会把方法暴露出来，并且方法名字是”wx_export_method_“加代码所在行号。
+组件、模块 是给js端用的，而handler则是给objc自己用的，所以不用发送消息给js端 +
+然后通过methodForSelector拿到WX_EXPORT_METHOD方法的返回值，并且保存到methods中
+----------
+- (NSMutableDictionary *)_moduleMethodMapsWithName:(NSString *)name
+{
+    NSMutableDictionary *dict = [NSMutableDictionary dictionary];
+    NSMutableArray *methods = [NSMutableArray array];
+
+    [_moduleLock lock];
+    [dict setValue:methods forKey:name];
+
+    WXModuleConfig *config = _moduleMap[name];
+    void (^mBlock)(id, id, BOOL *) = ^(id mKey, id mObj, BOOL * mStop) {
+        [methods addObject:mKey];
+    };
+    [config.methods enumerateKeysAndObjectsUsingBlock:mBlock];
+    [_moduleLock unlock];
+
+    return dict;
+}
+----------
+然后拿到WXModuleConfig组成的_moduleMap之后再发送给JS端：
+----------
+[[WXSDKManager bridgeMgr] registerModules:dict];
+----------
+最后需要WXBridgeContext里的jsBridge属性自己callNative的回调，当JS调用时就会传值到这里：
+----------
+- (id<WXBridgeProtocol>)jsBridge
+{
+    WXAssertBridgeThread();
+    _debugJS = [WXDebugTool isDevToolDebug];
+
+    Class bridgeClass = _debugJS ? NSClassFromString(@"WXDebugger") : [WXJSCoreBridge class];
+
+    if (_jsBridge && [_jsBridge isKindOfClass:bridgeClass]) {
+        return _jsBridge;
+    }
+
+    if (_jsBridge) {
+        [_methodQueue removeAllObjects];
+        _frameworkLoadFinished = NO;
+    }
+
+    _jsBridge = _debugJS ? [NSClassFromString(@"WXDebugger") alloc] : [[WXJSCoreBridge alloc] init];
+     __weak typeof(self) weakSelf = self;
+    [_jsBridge registerCallNative:^NSInteger(NSString *instance, NSArray *tasks, NSString *callback) {
+        return [weakSelf invokeNative:instance tasks:tasks callback:callback];
+    }];
+    [_jsBridge registerCallAddElement:^NSInteger(NSString *instanceId, NSString *parentRef, NSDictionary *elementData, NSInteger index) {
+
+        // Temporary here , in order to improve performance, will be refactored next version.
+        WXSDKInstance *instance = [WXSDKManager instanceForID:instanceId];
+
+        if (!instance) {
+            WXLogInfo(@"instance not found, maybe already destroyed");
+            return -1;
+        }
+
+        WXPerformBlockOnComponentThread(^{
+            WXComponentManager *manager = instance.componentManager;
+            if (!manager.isValid) {
+                return;
+            }
+            [manager startComponentTasks];
+            [manager addComponent:elementData toSupercomponent:parentRef atIndex:index appendingInTree:NO];
+        });
+
+        return 0;
+    }];
+
+    return _jsBridge;
+}
+----------
+
+回调方法：
+----------
+- (void)registerCallNative:(WXJSCallNative)callNative
+{
+    JSValue* (^callNativeBlock)(JSValue *, JSValue *, JSValue *) = ^JSValue*(JSValue *instance, JSValue *tasks, JSValue *callback){
+        NSString *instanceId = [instance toString];
+        NSArray *tasksArray = [tasks toArray];
+        NSString *callbackId = [callback toString];
+
+        WXLogDebug(@"Calling native... instance:%@, tasks:%@, callback:%@", instanceId, tasksArray, callbackId);
+        return [JSValue valueWithInt32:(int32_t)callNative(instanceId, tasksArray, callbackId) inContext:[JSContext currentContext]];
+    };
+
+    _jsContext[@"callNative"] = callNativeBlock;
+}
+----------
