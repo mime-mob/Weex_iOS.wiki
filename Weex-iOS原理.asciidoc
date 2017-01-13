@@ -4,7 +4,7 @@
 #### 本地组件开发
 首先，Weex像开发webcomponents一样，把一个组件分成<template>、<style>、<script> 三部分，刚好对应一个组件的界面结构、界面样式、数据&逻辑。
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20组件化开发思维和书写方式.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20浏览器端的架构实现.PNG[依赖图]
 
 weex代码示例：
 
