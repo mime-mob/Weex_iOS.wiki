@@ -346,7 +346,9 @@ WXPerformBlockOnMainThread(^{
     [self registerModule:@"picker" withClass:NSClassFromString(@"WXPickerModule")];
 }
 ----------
+
 里面调用的是方法：
+
 ----------
 + (void)registerModule:(NSString *)name withClass:(Class)clazz
 {
@@ -376,15 +378,18 @@ WX_EXPORT_METHOD(@selector(addRule:rule:))
 WX_EXPORT_METHOD(@selector(getComponentRect:callback:))
 ----------
 宏注册：
+
 ----------
 #define WX_EXPORT_METHOD(method) \
 + (NSString *)WX_CONCAT_WRAPPER(wx_export_method_, __LINE__) { \
 return NSStringFromSelector(method); \
 }
 ----------
+
 这会把方法暴露出来，并且方法名字是”wx_export_method_“加代码所在行号。
 组件、模块 是给js端用的，而handler则是给objc自己用的，所以不用发送消息给js端 +
 然后通过methodForSelector拿到WX_EXPORT_METHOD方法的返回值，并且保存到methods中
+
 ----------
 - (NSMutableDictionary *)_moduleMethodMapsWithName:(NSString *)name
 {
