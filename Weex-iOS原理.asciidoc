@@ -4,7 +4,7 @@
 #### 本地组件开发
 首先，Weex像开发webcomponents一样，把一个组件分成<template>、<style>、<script> 三部分，刚好对应一个组件的界面结构、界面样式、数据&逻辑。
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20浏览器端的架构实现.PNG[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20组件化开发思维和书写方式.PNG[依赖图]
 
 weex代码示例：
 
@@ -47,7 +47,7 @@ weex代码示例：
 ----------
 所以紧接着第二步，就是用 transformer 对代码进行转换，变成客户端可运行的 JavaScript 代码，本地开发时Weex Transformer的工作原理：
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20WeexTransformer工作原理.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20WeexTransformer工作原理.PNG[依赖图]
 本地开发会把复杂的界面通过组件化的方式进行分解，并合理的建立组件之间的组合和调用关系。
 最终会把简单组件组合成复杂的界面，并通过 transformer 打包成一个完整的程序包 (主体是一段 JavaScript 代码)
 
@@ -63,7 +63,7 @@ Weex集成进客户端的SDK会在客户端运行一个js引擎，并且有JS Br
 
 通信流程如下图所示：
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20客户端运行时的 JS 引擎和 native 之间的通信.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20客户端运行时的 JS 引擎和 native 之间的通信.PNG[依赖图]
 
 然后再加上外层对Weex实例的管理，整套Weex机制就这么顺畅的工作起来了。
 
@@ -80,7 +80,7 @@ Weex的一些细节：
 
 下图是Virtual DOM 的数据绑定和更新机制
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Virtual DOM 的数据绑定和更新机制.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Virtual DOM 的数据绑定和更新机制.PNG[依赖图]
 
 ----------
 4、Weex对业务上通用常用的组件进行了封装，并且暴露规范化的类型 (标签名)、特性、样式、事件、上下级约束等维度的定义。这样所有的业务界面都可以用这些基础的组件搭建而成
@@ -98,17 +98,17 @@ Weex在服务端提供了基础的程序包发布，给每个程序包一个特�
 
 下图是浏览器端的架构实现：
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20HTML5 浏览器端的架构实现.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20HTML5 浏览器端的架构实现.PNG[依赖图]
 
 Weex能够同构 HTML5 版本和 native 版本，主要归功于Weex在 JS Bridge、组件定义、API 定义方面的高度抽象——当然 HTML5 的版本在性能和体验上确实有一定的劣势，并不是最理想化的效果，所以核心的主战场还是客户端，这也和目前的移动互联网的形态相吻合
 
 综上所述，整个 Weex 的工作原理大致可以用下面几张图来表述：
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Weex工作原理1.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Weex工作原理1.PNG[依赖图]
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Weex工作原理2.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Weex工作原理2.PNG[依赖图]
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Weex工作原理3.png[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/HTML5%20Weex工作原理3.PNG[依赖图]
 
 #### iOS SDK工作原理
 ##### WXSDKEngine
