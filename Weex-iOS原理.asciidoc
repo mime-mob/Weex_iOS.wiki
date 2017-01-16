@@ -106,9 +106,9 @@ Weex能够同构 HTML5 版本和 native 版本，主要归功于Weex在 JS Bridg
 [caption="Figure 2: "]
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/Weex工作原理1.PNG[依赖图]
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/Weex工作原理2.PNG[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/Weex工作原理2.png[依赖图]
 [caption="Figure 2: "]
-image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/Weex工作原理3.PNG[依赖图]
+image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Weex原理_Reference_Img/Weex工作原理3.png[依赖图]
 
 #### iOS SDK工作原理
 ##### WXSDKEngine
