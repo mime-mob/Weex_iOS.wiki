@@ -5,7 +5,7 @@ Weex是什么？提出这个问题之前我们先看看weex不是什么，根据
 image:https://github.com/mime-mob/Weex_iOS/blob/master/Weex集成/Doc_Reference_Img%20/rwqrew.png[依赖图]
 
 而根据第二篇文章开头声明的定位我们了解到：[blue]#Weex 是一款轻量级的移动端跨平台动态性技术解决方案。#
-相信到这里可以大概了解了[blue]#Weex其实一个整套的技术解决方案，并不是一个新的框架或者库，它是一些技术的整合。#
+相信到这里可以大概了解了 [blue]#Weex其实一个整套的技术解决方案，并不是一个新的框架或者库，它是一些技术的整合。#
 
 ==== 集成
 ===== 环境搭建
